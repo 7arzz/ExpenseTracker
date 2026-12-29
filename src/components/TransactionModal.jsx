@@ -10,6 +10,91 @@ import {
   toDateKey,
 } from '../data/constants.js';
 
+const HOLD_DURATION_MS = 1500;
+
+function HoldToDeleteButton({ onDelete }) {
+  const [holding, setHolding] = useState(false);
+  const [progress, setProgress] = useState(0);
+  const rafRef = useRef(null);
+  const startTimeRef = useRef(null);
+  const triggeredRef = useRef(false);
+
+  const stopHold = () => {
+    if (rafRef.current) {
+      cancelAnimationFrame(rafRef.current);
+      rafRef.current = null;
+    }
+    startTimeRef.current = null;
+    setHolding(false);
+    setProgress(0);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
+  }, []);
+
+  const tick = (now) => {
+    if (!startTimeRef.current) startTimeRef.current = now;
+    const elapsed = now - startTimeRef.current;
+    const next = Math.min(1, elapsed / HOLD_DURATION_MS);
+    setProgress(next);
+
+    if (next >= 1) {
+      if (!triggeredRef.current) {
+        triggeredRef.current = true;
+        stopHold();
+        onDelete();
+      }
+      return;
+    }
+
+    rafRef.current = requestAnimationFrame(tick);
+  };
+
+  const startHold = (e) => {
+    if (e.button !== undefined && e.button !== 0) return;
+    triggeredRef.current = false;
+    setHolding(true);
+    setProgress(0);
+    startTimeRef.current = null;
+    rafRef.current = requestAnimationFrame(tick);
+  };
+
+  const isHalfFilled = progress > 0.45;
+
+  return (
+    <button
+      type="button"
+      onPointerDown={startHold}
+      onPointerUp={stopHold}
+      onPointerLeave={stopHold}
+      onPointerCancel={stopHold}
+      onContextMenu={(e) => e.preventDefault()}
+      aria-label="Tahan tombol selama 1,5 detik untuk menghapus catatan ini"
+      className="relative overflow-hidden select-none touch-none w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-xl py-gutter-sm rounded-full bg-light-surface-container-low text-light-error border border-light-outline-variant hover:border-light-error transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-error"
+    >
+      {/* Animated fill progress bar */}
+      <span
+        aria-hidden="true"
+        className="absolute inset-y-0 left-0 bg-light-error pointer-events-none"
+        style={{ width: `${progress * 100}%` }}
+      />
+      <span
+        className={`relative z-10 inline-flex items-center gap-gutter-xs transition-colors duration-100 ${
+          isHalfFilled ? 'text-light-on-error' : 'text-light-error'
+        }`}
+      >
+        <Icon name="delete" size={18} />
+        <span className="font-label text-label-lg">
+          {holding ? 'Terus tahan untuk hapus...' : 'Tahan untuk hapus'}
+        </span>
+      </span>
+    </button>
+  );
+}
+
 export default function TransactionModal({
   isOpen,
   editingTx,
@@ -22,7 +107,6 @@ export default function TransactionModal({
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState(CATEGORIES[0]);
   const [date, setDate] = useState(() => toDateKey());
-  const [confirmingDelete, setConfirmingDelete] = useState(false);
   const amountInputRef = useRef(null);
 
   const isIncome = type === 'pemasukan';
@@ -31,7 +115,6 @@ export default function TransactionModal({
 
   useEffect(() => {
     if (!isOpen) return;
-    setConfirmingDelete(false);
     if (editingTx) {
       const nextType = isIncomeTx(editingTx) ? 'pemasukan' : 'pengeluaran';
       setType(nextType);
@@ -235,39 +318,8 @@ export default function TransactionModal({
               </span>
             </button>
 
-            {editingTx && !confirmingDelete && (
-              <button
-                type="button"
-                onClick={() => setConfirmingDelete(true)}
-                className="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-xl py-gutter-sm rounded-full bg-light-surface-container-low text-light-error border border-light-outline-variant hover:bg-light-error-container hover:text-light-on-error-container transition-colors duration-state-change"
-              >
-                <Icon name="delete" size={18} />
-                <span className="font-label text-label-lg">Hapus catatan ini</span>
-              </button>
-            )}
-
-            {editingTx && confirmingDelete && (
-              <div className="bg-light-error-container rounded-md p-gutter-md flex items-center justify-between gap-gutter-sm">
-                <span className="font-label text-label-sm text-light-on-error-container">
-                  Yakin ingin menghapus?
-                </span>
-                <div className="flex items-center gap-gutter-xs">
-                  <button
-                    type="button"
-                    onClick={() => setConfirmingDelete(false)}
-                    className="px-gutter-md py-gutter-xs rounded-full bg-light-surface-container-lowest text-light-on-surface font-label text-label-sm border border-light-outline-variant"
-                  >
-                    Batal
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onDelete(editingTx.id)}
-                    className="px-gutter-md py-gutter-xs rounded-full bg-light-error text-light-on-error font-label text-label-sm"
-                  >
-                    Hapus
-                  </button>
-                </div>
-              </div>
+            {editingTx && (
+              <HoldToDeleteButton onDelete={() => onDelete(editingTx.id)} />
             )}
           </div>
         </form>
