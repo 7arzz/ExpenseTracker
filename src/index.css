@@ -29,3 +29,124 @@
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* ===== Transaction Add / Delete Animations ===== */
+@keyframes tx-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes tx-highlight-expense {
+  0% {
+    box-shadow: 0 0 0 0 rgba(155, 47, 0, 0.28);
+    border-color: #9b2f00;
+  }
+  100% {
+    box-shadow: 0 0 0 8px rgba(155, 47, 0, 0);
+  }
+}
+
+@keyframes tx-highlight-income {
+  0% {
+    box-shadow: 0 0 0 0 rgba(0, 106, 99, 0.28);
+    border-color: #006a63;
+  }
+  100% {
+    box-shadow: 0 0 0 8px rgba(0, 106, 99, 0);
+  }
+}
+
+@keyframes tx-exit {
+  0% {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(28px) scale(0.94);
+  }
+}
+
+.animate-tx-enter-expense {
+  animation:
+    tx-enter 320ms cubic-bezier(0.2, 0, 0, 1) forwards,
+    tx-highlight-expense 900ms ease-out forwards;
+}
+
+.animate-tx-enter-income {
+  animation:
+    tx-enter 320ms cubic-bezier(0.2, 0, 0, 1) forwards,
+    tx-highlight-income 900ms ease-out forwards;
+}
+
+.animate-tx-exit {
+  animation: tx-exit 280ms cubic-bezier(0.3, 0, 1, 1) forwards;
+  pointer-events: none;
+}
+
+/* ===== Modal & Toast Animations ===== */
+@keyframes backdrop-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes sheet-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dialog-pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 16px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0) scale(1);
+  }
+}
+
+.animate-backdrop {
+  animation: backdrop-fade 180ms ease-out forwards;
+}
+
+.animate-modal {
+  animation: sheet-up 240ms cubic-bezier(0.2, 0, 0, 1) forwards;
+}
+
+@media (min-width: 1024px) {
+  .animate-modal {
+    animation: dialog-pop 200ms cubic-bezier(0.2, 0, 0, 1) forwards;
+  }
+}
+
+.animate-toast {
+  animation: toast-in 240ms cubic-bezier(0.2, 0, 0, 1) forwards;
+}

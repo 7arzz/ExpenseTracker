@@ -179,7 +179,7 @@ export default function TransactionModal({
 
   return (
     <div
-      className="fixed inset-0 z-40 bg-light-on-surface/40 flex items-end lg:items-center justify-center lg:p-gutter-lg"
+      className="animate-backdrop fixed inset-0 z-40 bg-light-on-surface/40 flex items-end lg:items-center justify-center lg:p-gutter-lg"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -188,7 +188,7 @@ export default function TransactionModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="tx-modal-title"
-        className="w-full max-w-[440px] lg:max-w-md bg-light-surface-container-lowest rounded-t-xl lg:rounded-lg border-t lg:border border-light-outline-variant p-gutter-xl flex flex-col gap-gutter-lg shadow-lg max-h-[92vh] overflow-y-auto"
+        className="animate-modal w-full max-w-[440px] lg:max-w-md bg-light-surface-container-lowest rounded-t-xl lg:rounded-lg border-t lg:border border-light-outline-variant p-gutter-xl flex flex-col gap-gutter-lg shadow-lg max-h-[92vh] overflow-y-auto"
       >
         <header className="flex items-center justify-between gap-gutter-sm">
           <h2 id="tx-modal-title" className="font-headline text-headline-md text-light-on-surface">

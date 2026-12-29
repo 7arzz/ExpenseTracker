@@ -23,6 +23,8 @@ export default function RingkasanView({
   monthlySpent,
   monthlyIncome,
   isFollowingIncome,
+  lastAddedId,
+  deletingId,
   onEditTx,
   onOpenAdd,
 }) {
@@ -306,12 +308,21 @@ export default function RingkasanView({
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-gutter-sm lg:gap-gutter-md">
                   {items.map((tx) => {
                     const income = isIncomeTx(tx);
+                    const isNew = tx.id === lastAddedId;
+                    const isDeleting = tx.id === deletingId;
+                    const animClass = isDeleting
+                      ? 'animate-tx-exit'
+                      : isNew
+                        ? income
+                          ? 'animate-tx-enter-income'
+                          : 'animate-tx-enter-expense'
+                        : '';
                     return (
                       <button
                         key={tx.id}
                         type="button"
                         onClick={() => onEditTx(tx)}
-                        className="w-full text-left bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md lg:p-gutter-lg flex items-center justify-between gap-gutter-md hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary"
+                        className={`w-full text-left bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md lg:p-gutter-lg flex items-center justify-between gap-gutter-md hover:bg-light-surface-container-low transition-colors duration-state-change ease-state-change cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary ${animClass}`}
                       >
                         <div className="flex items-center gap-gutter-md min-w-0">
                           <div

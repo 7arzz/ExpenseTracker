@@ -54,8 +54,26 @@ export default function App() {
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editingTx, setEditingTx] = useState(null);
+  const [lastAddedId, setLastAddedId] = useState(null);
+  const [deletingId, setDeletingId] = useState(null);
+  const [toast, setToast] = useState(null);
 
   const mobileSearchRef = useRef(null);
+  const toastTimerRef = useRef(null);
+
+  const showToast = (message, tone = 'default') => {
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    setToast({ message, tone, id: Date.now() });
+    toastTimerRef.current = setTimeout(() => {
+      setToast(null);
+    }, 2400);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
 
   const monthLabel = useMemo(() => getCurrentMonthLabel(), []);
   const currentMonthKey = useMemo(() => getCurrentMonthKey(), []);
@@ -139,25 +157,42 @@ export default function App() {
       setTransactions((prev) =>
         prev.map((tx) => (tx.id === editingTx.id ? { ...tx, ...payload } : tx))
       );
+      showToast('Perubahan disimpan');
     } else {
+      const id = Date.now();
       const newTx = {
-        id: Date.now(),
+        id,
         ...payload,
         date: payload.date || toDateKey(),
         time: getCurrentTimeHHMM(),
       };
       setTransactions((prev) => [newTx, ...prev]);
+      setLastAddedId(id);
+      setTimeout(() => {
+        setLastAddedId((cur) => (cur === id ? null : cur));
+      }, 1100);
       const idxInWeek = last7DaysMeta.findIndex((d) => d.key === newTx.date);
       if (idxInWeek >= 0) {
         setSelectedDayIndex(idxInWeek);
       }
+      showToast(
+        payload.type === 'pemasukan'
+          ? 'Pemasukan ditambahkan'
+          : 'Pengeluaran ditambahkan',
+        payload.type === 'pemasukan' ? 'income' : 'expense'
+      );
     }
     closeModal();
   };
 
   const handleDeleteTx = (id) => {
-    setTransactions((prev) => prev.filter((tx) => tx.id !== id));
     closeModal();
+    setDeletingId(id);
+    setTimeout(() => {
+      setTransactions((prev) => prev.filter((tx) => tx.id !== id));
+      setDeletingId((cur) => (cur === id ? null : cur));
+      showToast('Transaksi dihapus', 'delete');
+    }, 280);
   };
 
   const handleExportExcel = () => {
@@ -354,6 +389,8 @@ export default function App() {
               monthlySpent={monthlySpent}
               monthlyIncome={monthlyIncome}
               isFollowingIncome={isFollowingIncome}
+              lastAddedId={lastAddedId}
+              deletingId={deletingId}
               onEditTx={openEditModal}
               onOpenAdd={openAddModal}
             />
@@ -399,6 +436,37 @@ export default function App() {
         onSave={handleSaveTx}
         onDelete={handleDeleteTx}
       />
+
+      {/* Animated Toast Feedback */}
+      {toast && (
+        <div
+          key={toast.id}
+          role="status"
+          aria-live="polite"
+          className="animate-toast fixed bottom-24 lg:bottom-6 left-1/2 z-50 px-gutter-lg py-gutter-sm rounded-full shadow-lg flex items-center gap-gutter-xs bg-light-inverse-surface text-light-inverse-on-surface"
+        >
+          <Icon
+            name={
+              toast.tone === 'delete'
+                ? 'delete'
+                : toast.tone === 'income'
+                  ? 'arrow_upward'
+                  : toast.tone === 'expense'
+                    ? 'check_circle'
+                    : 'check'
+            }
+            size={18}
+            className={
+              toast.tone === 'delete'
+                ? 'text-dark-error'
+                : toast.tone === 'income'
+                  ? 'text-dark-secondary'
+                  : 'text-dark-primary'
+            }
+          />
+          <span className="font-label text-label-lg whitespace-nowrap">{toast.message}</span>
+        </div>
+      )}
     </div>
   );
 }
