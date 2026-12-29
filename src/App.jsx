@@ -40,8 +40,8 @@ export default function App() {
     const saved = loadJSON(STORAGE_KEYS.transactions, []);
     return Array.isArray(saved) ? saved : [];
   });
-  const [monthlyBudget, setMonthlyBudget] = useState(() =>
-    loadJSON(STORAGE_KEYS.monthlyBudget, DEFAULT_MONTHLY_BUDGET)
+  const [customMonthlyBudget, setCustomMonthlyBudget] = useState(() =>
+    loadJSON(STORAGE_KEYS.monthlyBudget, null)
   );
   const [categoryBudgets, setCategoryBudgets] = useState(() =>
     loadJSON(STORAGE_KEYS.categoryBudgets, DEFAULT_CATEGORY_BUDGETS)
@@ -71,11 +71,11 @@ export default function App() {
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEYS.monthlyBudget, JSON.stringify(monthlyBudget));
+      localStorage.setItem(STORAGE_KEYS.monthlyBudget, JSON.stringify(customMonthlyBudget));
     } catch {
       // ignore
     }
-  }, [monthlyBudget]);
+  }, [customMonthlyBudget]);
 
   useEffect(() => {
     try {
@@ -115,6 +115,9 @@ export default function App() {
       .filter((tx) => isIncomeTx(tx))
       .reduce((acc, tx) => acc + tx.amount, 0);
   }, [monthTransactions]);
+
+  const isFollowingIncome = customMonthlyBudget === null || customMonthlyBudget === undefined;
+  const monthlyBudget = isFollowingIncome ? monthlyIncome : customMonthlyBudget;
 
   const openAddModal = () => {
     setEditingTx(null);
@@ -350,6 +353,7 @@ export default function App() {
               monthlyBudget={monthlyBudget}
               monthlySpent={monthlySpent}
               monthlyIncome={monthlyIncome}
+              isFollowingIncome={isFollowingIncome}
               onEditTx={openEditModal}
               onOpenAdd={openAddModal}
             />
@@ -365,9 +369,12 @@ export default function App() {
               monthTransactions={monthExpenseTransactions}
               monthLabel={monthLabel}
               monthlyBudget={monthlyBudget}
+              monthlyIncome={monthlyIncome}
+              isFollowingIncome={isFollowingIncome}
               monthlySpent={monthlySpent}
               categoryBudgets={categoryBudgets}
-              onUpdateMonthlyBudget={setMonthlyBudget}
+              onUpdateMonthlyBudget={(val) => setCustomMonthlyBudget(val)}
+              onFollowIncomeBudget={() => setCustomMonthlyBudget(null)}
               onUpdateCategoryBudget={(cat, val) =>
                 setCategoryBudgets((prev) => ({ ...prev, [cat]: val }))
               }

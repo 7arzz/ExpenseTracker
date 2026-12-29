@@ -22,6 +22,7 @@ export default function RingkasanView({
   monthlyBudget,
   monthlySpent,
   monthlyIncome,
+  isFollowingIncome,
   onEditTx,
   onOpenAdd,
 }) {
@@ -29,9 +30,10 @@ export default function RingkasanView({
 
   const todayTotal = weeklyData[weeklyData.length - 1]?.amount || 0;
   const remainingBudget = Math.max(0, monthlyBudget - monthlySpent);
-  const budgetPct =
-    monthlyBudget > 0 ? Math.min(100, Math.round((monthlySpent / monthlyBudget) * 100)) : 0;
-  const isOverBudget = monthlySpent > monthlyBudget;
+  const rawBudgetPct =
+    monthlyBudget > 0 ? Math.round((monthlySpent / monthlyBudget) * 100) : monthlySpent > 0 ? 100 : 0;
+  const budgetPct = Math.min(100, rawBudgetPct);
+  const isOverBudget = monthlyBudget > 0 ? monthlySpent > monthlyBudget : monthlySpent > 0;
   const monthBalance = monthlyIncome - monthlySpent;
 
   const chipCategories = useMemo(() => {
@@ -160,14 +162,16 @@ export default function RingkasanView({
           <div className="flex flex-col gap-gutter-xs lg:gap-gutter-sm">
             <div className="flex items-center justify-between gap-gutter-sm">
               <span className="font-body text-body-sm text-light-on-surface-variant">
-                Sisa anggaran bulan ini
+                {isFollowingIncome ? 'Sisa saldo bulan ini' : 'Sisa anggaran bulan ini'}
               </span>
               <span
                 className={`font-mono text-mono-sm tabular-nums ${
                   isOverBudget ? 'text-light-error' : 'text-light-secondary'
                 }`}
               >
-                {formatIDR(remainingBudget)} / {formatIDR(monthlyBudget)}
+                {monthlyBudget > 0
+                  ? `${formatIDR(remainingBudget)} / ${formatIDR(monthlyBudget)}`
+                  : 'Belum ada pemasukan'}
               </span>
             </div>
             <div className="w-full h-2 lg:h-2.5 rounded-full bg-light-surface-container overflow-hidden">
@@ -175,7 +179,10 @@ export default function RingkasanView({
                 className={`h-full rounded-full transition-all duration-surface-enter ${
                   isOverBudget ? 'bg-light-error' : 'bg-light-secondary'
                 }`}
-                style={{ width: `${budgetPct}%` }}
+                style={{
+                  width: `${budgetPct}%`,
+                  minWidth: monthlySpent > 0 ? '6px' : '0px',
+                }}
               />
             </div>
           </div>

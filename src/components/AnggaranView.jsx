@@ -12,9 +12,12 @@ export default function AnggaranView({
   monthTransactions,
   monthLabel,
   monthlyBudget,
+  monthlyIncome,
+  isFollowingIncome,
   monthlySpent,
   categoryBudgets,
   onUpdateMonthlyBudget,
+  onFollowIncomeBudget,
   onUpdateCategoryBudget,
   onExportExcel,
 }) {
@@ -24,8 +27,12 @@ export default function AnggaranView({
 
   const remaining = Math.max(0, monthlyBudget - monthlySpent);
   const pct =
-    monthlyBudget > 0 ? Math.min(100, Math.round((monthlySpent / monthlyBudget) * 100)) : 0;
-  const over = monthlySpent > monthlyBudget;
+    monthlyBudget > 0
+      ? Math.min(100, Math.round((monthlySpent / monthlyBudget) * 100))
+      : monthlySpent > 0
+        ? 100
+        : 0;
+  const over = monthlyBudget > 0 ? monthlySpent > monthlyBudget : monthlySpent > 0;
 
   const saveMonthly = (e) => {
     e.preventDefault();
@@ -54,23 +61,42 @@ export default function AnggaranView({
         <div className="flex items-start justify-between gap-gutter-md">
           <div className="flex flex-col gap-gutter-xs">
             <span className="font-label text-label-sm text-light-on-surface-variant">
-              Anggaran bulanan {monthLabel}
+              {isFollowingIncome
+                ? `Anggaran bulanan ${monthLabel} (mengikuti pemasukan)`
+                : `Anggaran bulanan ${monthLabel} (batas manual)`}
             </span>
             <p className="font-display text-display-lg-mobile lg:text-display-lg text-light-on-surface tabular-nums">
               {formatIDR(monthlyBudget)}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => {
-              setMonthlyDraft(formatNumberInput(monthlyBudget));
-              setEditingMonthly((v) => !v);
-            }}
-            className="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change"
-          >
-            <Icon name="edit" size={16} />
-            <span className="font-label text-label-sm">Ubah</span>
-          </button>
+          <div className="flex flex-wrap items-center gap-gutter-xs">
+            {!isFollowingIncome && (
+              <button
+                type="button"
+                onClick={() => {
+                  onFollowIncomeBudget();
+                  setEditingMonthly(false);
+                }}
+                className="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-light-secondary-container text-light-on-secondary-container hover:opacity-90 transition-colors duration-state-change"
+              >
+                <Icon name="sync" size={16} />
+                <span className="font-label text-label-sm">
+                  Ikuti pemasukan ({formatIDR(monthlyIncome)})
+                </span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                setMonthlyDraft(formatNumberInput(monthlyBudget));
+                setEditingMonthly((v) => !v);
+              }}
+              className="inline-flex items-center gap-gutter-xs px-gutter-md py-gutter-sm rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container transition-colors duration-state-change"
+            >
+              <Icon name="edit" size={16} />
+              <span className="font-label text-label-sm">Ubah</span>
+            </button>
+          </div>
         </div>
 
         {editingMonthly && (
@@ -114,7 +140,7 @@ export default function AnggaranView({
               className={`h-full rounded-full transition-all duration-surface-enter ${
                 over ? 'bg-light-error' : 'bg-light-secondary'
               }`}
-              style={{ width: `${pct}%` }}
+              style={{ width: `${pct}%`, minWidth: monthlySpent > 0 ? '6px' : '0px' }}
             />
           </div>
         </div>

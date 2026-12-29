@@ -30,7 +30,7 @@ export const DEFAULT_CATEGORY_BUDGETS = {
 
 export const STORAGE_KEYS = {
   transactions: 'sakurapi_transactions_v2',
-  monthlyBudget: 'sakurapi_monthly_budget_v2',
+  monthlyBudget: 'sakurapi_monthly_budget_v3',
   categoryBudgets: 'sakurapi_category_budgets_v2',
 };
 
